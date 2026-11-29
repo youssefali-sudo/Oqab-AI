@@ -1,39 +1,57 @@
 # Oqab AI
 
-**Oqab AI** is an extensible, multi-platform AI workspace built around one web-first core.
+Oqab AI is an Arabic-first AI workspace with a shared web core and native client shells.
 
-> Current status: **Foundation / UI prototype**. The repository currently ships the responsive web shell and product architecture. Live AI inference, image/video generation, agent execution, OAuth integrations, and native desktop/mobile packages are planned integrations—not claimed as working yet.
+## Current delivery status
 
-## Product vision
+- **Web UI:** responsive RTL workspace, navigation, chat composer, preview modes, installable PWA shell, and Oqab visual theme.
+- **API:** FastAPI service with a health endpoint, capability discovery, static web-shell delivery, and a server-side OpenAI-compatible chat adapter.
+- **Android:** native Android WebView client shell.
+- **Windows + Linux:** Tauri 2 desktop shell using the shared web client.
+- **Build automation:** GitHub Actions workflow intended to produce Android debug APK and Windows/Linux desktop bundles.
 
-- Arabic-first, RTL-ready chat workspace with multilingual support.
-- Provider-neutral model gateway for chat, vision, image, audio, and video models.
-- Agent orchestration with scoped tools, task plans, approvals, and audit logs.
-- Studio for generated media and project assets.
-- Integrations for GitHub, Canva, Vercel, and other services through OAuth and least-privilege scopes.
-- Shared API powering Web, Windows, Linux, and Android clients.
+Not yet implemented: account registration, durable conversation storage, agent orchestration, image/video generation, audio, OAuth integrations, billing, and production-grade observability. The Android/desktop wrappers are source foundations; do not treat them as released installers until CI artifacts have built successfully.
 
-## Repository map
+## Enable live AI chat
 
-- `index.html` — responsive web application shell (demo mode).
-- `public/oqab-mark.svg` — original vector mark inspired by the supplied eagle silhouette.
-- `manifest.webmanifest` and `sw.js` — installable PWA foundation.
-- `docs/ARCHITECTURE.md` — system boundaries and service design.
-- `docs/ROADMAP.md` — staged delivery plan.
-- `SECURITY.md` — security principles.
+Configure these server-side environment variables in the Vercel project:
 
-## Run locally
+- `OQAB_MODEL_BASE_URL` — OpenAI-compatible provider base URL.
+- `OQAB_MODEL_API_KEY` — provider key (secret).
+- `OQAB_MODEL_NAME` — model identifier.
+- `OQAB_ALLOWED_ORIGINS` — optional comma-separated browser origins if the API is called cross-origin.
 
-Open `index.html` in a browser, or serve the repository with any static HTTP server. Deploy the root directory to Vercel as a static site.
+Never place provider keys in browser code, Android assets, desktop bundles, or Git. The API returns an explicit unavailable response until the three model variables are configured. Image, video, and agent modes remain disabled and are not represented as working.
 
-## Important
+## Repository layout
 
-Do not put API keys, OAuth secrets, or private tokens in browser code or Git. Real providers must be called from a secured backend. Model access and media generation may incur provider costs. Oqab AI will use adapters so providers can be changed without rebuilding the product.
+- `index.html`, `oqab-theme.css` — web workspace and visual system.
+- `api/index.py` — FastAPI routes and provider adapter.
+- `public/oqab-mark.svg` — Oqab brand mark.
+- `manifest.webmanifest`, `sw.js` — PWA foundation.
+- `apps/android` — Android client shell.
+- `apps/desktop` — Tauri 2 Windows/Linux client shell.
+- `.github/workflows/build-native.yml` — native build workflow.
+- `docs/` — architecture, API, and roadmap.
 
-## Languages and extensibility
+## Build Android
 
-The core is not tied to one programming language. The web client uses HTML, CSS, and JavaScript. Backend services can use Python or TypeScript initially, while isolated workers can later support other runtimes where useful. We will add languages based on tested adapters and real product needs—not claim support for every language that exists.
+Open `apps/android` in Android Studio with JDK 17 and Android SDK 35, or run `gradle assembleDebug` with Gradle 8.9. The APK is produced under `app/build/outputs/apk/debug/`.
 
-## License
+## Build Windows and Linux
 
-See [LICENSE](LICENSE).
+Install Node.js 20+, Rust stable, and the platform prerequisites for Tauri 2. Then:
+
+```sh
+cd apps/desktop
+npm install
+npm run tauri -- build
+```
+
+Build outputs are placed under `apps/desktop/src-tauri/target/release/bundle/`.
+
+## Preview and safety
+
+The current feature branch is a preview. Production deployment, public access settings, provider credentials, and release signing should be reviewed before distribution. Agent actions that publish, delete, spend money, or change permissions must require explicit user approval.
+
+See [SECURITY.md](SECURITY.md) and [LICENSE](LICENSE).
