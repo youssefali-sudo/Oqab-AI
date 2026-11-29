@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +10,8 @@ const output = resolve(here, "../dist");
 await mkdir(output, { recursive: true });
 for (const [source, target] of [
   ["index.html", "index.html"],
+  ["styles.css", "styles.css"],
+  ["public/oqab-logo.webp", "oqab-logo.webp"],
   ["oqab-theme.css", "oqab-theme.css"],
   ["manifest.webmanifest", "manifest.webmanifest"],
   ["sw.js", "sw.js"],
@@ -24,4 +27,5 @@ const configured = page.replace(
   '<script>window.OQAB_API_BASE_URL = "https://oqab-ai-open.vercel.app";</script></head>',
 );
 await writeFile(pagePath, configured, "utf8");
-console.log("Prepared isolated Oqab desktop web assets.");
+execFileSync("npx", ["tauri", "icon", resolve(repoRoot, "public/oqab-logo.webp")], { cwd: resolve(here, ".."), stdio: "inherit" });
+console.log("Prepared Oqab desktop web assets and native icons.");

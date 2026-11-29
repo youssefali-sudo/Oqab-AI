@@ -46,8 +46,12 @@ async def styles_css():
 async def theme_css():
     return FileResponse(ROOT / "oqab-theme.css", media_type="text/css")
 
-@app.get("/oqab-mark.svg", include_in_schema=False)
+@app.get("/oqab-logo.webp", include_in_schema=False)
 async def logo():
+    return FileResponse(ROOT / "public" / "oqab-logo.webp", media_type="image/webp")
+
+@app.get("/oqab-mark.svg", include_in_schema=False)
+async def legacy_logo():
     return FileResponse(ROOT / "public" / "oqab-mark.svg", media_type="image/svg+xml")
 
 @app.get("/manifest.webmanifest", include_in_schema=False)
