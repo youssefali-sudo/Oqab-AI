@@ -1,5 +1,5 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,5 +27,5 @@ const configured = page.replace(
   '<script>window.OQAB_API_BASE_URL = "https://oqab-ai-open.vercel.app";</script></head>',
 );
 await writeFile(pagePath, configured, "utf8");
-execFileSync("npx", ["tauri", "icon", resolve(repoRoot, "public/oqab-logo.webp")], { cwd: resolve(here, ".."), stdio: "inherit" });
+execSync(`npx tauri icon "${resolve(repoRoot, "public/oqab-logo.webp")}"`, { cwd: resolve(here, ".."), stdio: "inherit" });
 console.log("Prepared Oqab desktop web assets and native icons.");
