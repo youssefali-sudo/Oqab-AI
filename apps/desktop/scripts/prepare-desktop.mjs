@@ -21,7 +21,7 @@ const pagePath = resolve(output, "index.html");
 const page = await readFile(pagePath, "utf8");
 const configured = page.replace(
   "</head>",
-  '<script>window.OQAB_API_BASE_URL = "https://oqab-ai-open.vercel.app";</script>\\n</head>',
+  '<script>window.OQAB_API_BASE_URL = "https://oqab-ai-open.vercel.app";</script></head>',
 );
 await writeFile(pagePath, configured, "utf8");
 console.log("Prepared isolated Oqab desktop web assets.");
