@@ -2,15 +2,20 @@
 
 ## Phase 0 — Foundation (current)
 - [x] Repository and product identity
-- [x] Responsive web shell and demo interactions
+- [x] Responsive web shell and core navigation
+- [x] Original Oqab falcon brand asset
+- [x] Local conversation history and contextual chat request contract
 - [x] PWA installation foundation
 - [x] Architecture, security, and roadmap documentation
 
 ## Phase 1 — Real chat
-- [ ] Backend API and health endpoint
+- [x] Backend API and health endpoint
+- [x] Provider adapter and conversation context contract
+- [x] Automated API smoke tests
 - [ ] Secure sign-in and workspace model
-- [ ] Provider adapter and streaming chat
-- [ ] Conversation persistence and attachments
+- [ ] Streaming chat
+- [x] Device-local conversation persistence
+- [ ] Cross-device persistence and attachments
 - [ ] Usage limits and error handling
 
 ## Phase 2 — Agents

@@ -1,57 +1,342 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d16"><meta name="description" content="Oqab AI — مساحة ذكاء اصطناعي للمحادثة والوكلاء والإبداع.">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/oqab-mark.svg">
-<title>Oqab AI — مساحة ذكاء اصطناعي واحدة</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
-:root{color-scheme:dark;--bg:#080d16;--panel:#0d1522;--panel2:#111d2d;--line:#1d2b3e;--text:#eef6ff;--muted:#8497ad;--blue:#32baff;--cyan:#83e4ff;--violet:#727dff;--good:#54d6a0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#143353 0,transparent 47%),var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",Inter,sans-serif;min-height:100vh}button,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}.side{background:#0a111cdd;border-left:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}.brand{display:flex;align-items:center;gap:12px;padding:3px 8px}.brand img{width:42px;height:42px;filter:drop-shadow(0 0 12px #28aaff55)}.brand strong{font:800 20px Inter,sans-serif;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.new{border:1px solid #28618b;background:linear-gradient(120deg,#123e60,#10253d);color:white;border-radius:12px;padding:12px;font-weight:700}.navlabel{font-size:11px;color:#62768c;padding:0 10px;margin-bottom:-12px}.nav{display:grid;gap:6px}.nav button,.sidefoot button{display:flex;align-items:center;gap:11px;background:transparent;border:1px solid transparent;color:#aabbd0;padding:11px 12px;border-radius:10px;text-align:right}.nav button.active,.nav button:hover,.sidefoot button:hover{background:#13243a;border-color:#213d59;color:white}.ico{width:19px;text-align:center;color:var(--cyan)}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}.main{min-width:0;display:flex;flex-direction:column}.top{height:70px;border-bottom:1px solid #1c2a3c;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#09111bd9;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}.crumb{color:var(--muted);font-size:13px}.topright{display:flex;gap:10px;align-items:center}.pill{font-size:11px;color:#9ecfff;background:#11263a;border:1px solid #234967;padding:6px 10px;border-radius:99px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#1e9fd9,#5b64d9);font-weight:700}.content{width:min(1040px,100%);margin:0 auto;padding:48px 28px 36px;flex:1;display:flex;flex-direction:column}.hero{text-align:center;margin:18px auto 34px;max-width:720px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:1.5px}.hero h1{font-size:clamp(28px,4vw,45px);line-height:1.25;margin:13px 0 10px;font-weight:700}.grad{background:linear-gradient(90deg,#e8f8ff,#63ceff,#8992ff);background-clip:text;color:transparent}.hero p{color:var(--muted);line-height:1.9;margin:0}.composer{background:linear-gradient(145deg,#101d2c,#0d1724);border:1px solid #29435c;border-radius:19px;padding:15px;box-shadow:0 20px 70px #0005,0 0 35px #138bce0c}.composer:focus-within{border-color:#338ac0;box-shadow:0 0 0 3px #239fe51c,0 20px 70px #0005}.composer textarea{width:100%;resize:vertical;min-height:90px;max-height:240px;border:0;outline:0;background:transparent;color:white;padding:8px;font-size:15px;line-height:1.8}.composer textarea::placeholder{color:#70869e}.comprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.tools{display:flex;gap:7px;flex-wrap:wrap}.tool{background:#142338;border:1px solid #223951;color:#a9c0d7;border-radius:9px;padding:8px 10px;font-size:12px}.tool.selected{border-color:#268fc7;color:#a8eaff;background:#10304a}.send{background:linear-gradient(120deg,#1da9e9,#536bff);border:0;color:white;border-radius:10px;padding:10px 20px;font-weight:700;box-shadow:0 7px 22px #167dc544}.hint{text-align:center;color:#647b92;font-size:11px;margin:12px 0 30px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px}.sectionhead h2{font-size:15px;margin:0}.sectionhead span{font-size:11px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(145deg,#101b29,#0c1420);border:1px solid var(--line);border-radius:14px;padding:17px;min-height:135px;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#315b7a}.card .symbol{font-size:22px;color:var(--cyan)}.card h3{font-size:14px;margin:10px 0 5px}.card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}.bottomgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:13px;margin-top:24px}.panel{border:1px solid var(--line);background:#0d1622;border-radius:14px;padding:17px}.panel h3{font-size:14px;margin:0 0 14px}.integration{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #1b2939;font-size:12px;color:#c1d0df}.integration:first-of-type{border:0}.connect{font-size:10px;color:#84d8ff;background:#112c42;border:1px solid #244a67;border-radius:7px;padding:5px 9px}.status{display:inline-flex;align-items:center;gap:6px;color:#91a7bc;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#e7b45a}.notice{font-size:11px;line-height:1.8;color:#8498ad;margin-top:14px}.chatview{display:none;max-width:820px;width:100%;margin:0 auto;flex:1}.chatlog{display:grid;gap:16px;margin:20px 0}.bubble{max-width:85%;padding:14px 16px;border-radius:15px;line-height:1.8;font-size:14px;white-space:pre-wrap}.userbubble{margin-right:auto;background:#15334b;border:1px solid #28577a}.aibubble{margin-left:auto;background:#101d2b;border:1px solid #24394e}.chatcomposer{position:sticky;bottom:12px}.toast{position:fixed;bottom:22px;left:22px;background:#12283b;border:1px solid #2b6486;color:#d8f4ff;padding:12px 17px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s;z-index:10}.toast.show{opacity:1;transform:translateY(0)}footer{text-align:center;color:#50657b;font-size:10px;padding:18px;border-top:1px solid #182536;margin-top:32px}
-@media(max-width:850px){.app{grid-template-columns:72px 1fr}.side{padding:18px 9px;align-items:center}.brand{padding:0}.brand img{width:42px}.brand div,.navlabel,.nav button span:not(.ico),.new span,.sidefoot span{display:none}.new{width:48px;height:46px;padding:0;font-size:22px}.nav button,.sidefoot button{justify-content:center;width:48px;padding:12px 0}.cards{grid-template-columns:repeat(2,1fr)}.bottomgrid{grid-template-columns:1fr}.top{padding:0 16px}.content{padding:32px 18px}}@media(max-width:520px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:5;bottom:0;left:0;right:0;height:64px;border-left:0;border-top:1px solid var(--line);padding:6px 10px;flex-direction:row;justify-content:space-around;background:#09111bf2}.brand,.new,.navlabel,.sidefoot{display:none}.nav{display:flex;gap:5px}.nav button{width:48px;height:48px}.main{padding-bottom:65px}.top{height:58px}.content{padding:24px 14px}.hero{margin:12px auto 24px}.cards{gap:8px}.card{padding:13px;min-height:125px}.comprow{align-items:flex-end}.tools{max-width:75%}.tool{padding:7px 8px}.pill{display:none}}
-</style>
-<link rel="stylesheet" href="/oqab-theme.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0a">
+<meta name="description" content="Oqab AI — مساحة ذكاء اصطناعي متقدمة للمحادثة والوكلاء والإبداع.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/oqab-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+
+<title>Oqab AI — Intelligence, Unleashed</title>
 </head>
 <body>
-<div class="app">
-<aside class="side">
-<div class="brand"><img src="/oqab-mark.svg" alt="Oqab"><div><strong>OQAB AI</strong><small>INTELLIGENCE, UNLEASHED</small></div></div>
-<button class="new" id="newChat">＋ <span>محادثة جديدة</span></button>
-<div class="navlabel">مساحة العمل</div>
-<nav class="nav">
-<button class="active" data-page="chat"><span class="ico">✦</span><span>المحادثة</span></button>
-<button data-page="agents"><span class="ico">◈</span><span>الوكلاء AI</span></button>
-<button data-page="studio"><span class="ico">▧</span><span>استوديو الإبداع</span></button>
-<button data-page="projects"><span class="ico">⌘</span><span>المشاريع</span></button>
-<button data-page="integrations"><span class="ico">⛓</span><span>التكاملات</span></button>
-</nav>
-<div class="sidefoot"><button id="settings"><span class="ico">⚙</span><span>الإعدادات</span></button></div>
-</aside>
-<main class="main">
-<header class="top"><div class="crumb" id="crumb">مساحة العمل <span style="color:#40566d">/</span> المحادثة</div><div class="topright"><span class="pill">PREVIEW · DEMO MODE</span><div class="avatar">O</div></div></header>
-<div class="content" id="home">
-<section class="hero"><div class="eyebrow">✦ YOUR AI WORKSPACE</div><h1>أهلاً بك في <span class="grad">Oqab AI</span></h1><p>عقلك الاصطناعي الجديد. اسأل، ابتكر، خطّط، وابنِ مشاريعك من مساحة واحدة.</p></section>
-<section class="composer" id="composer"><textarea id="prompt" placeholder="اكتب سؤالك أو صف المهمة التي تريد من Oqab تنفيذها..."></textarea><div class="comprow"><div class="tools"><button class="tool selected" data-mode="chat">✦ شات</button><button class="tool" data-mode="image">▧ صورة</button><button class="tool" data-mode="video">▶ فيديو</button><button class="tool" data-mode="agent">◈ وكيل</button><button class="tool" id="attach">＋ ملف</button></div><button class="send" id="send">إرسال ↑</button></div></section>
-<div class="hint">Oqab في وضع المعاينة حاليًا — لن يتم إرسال رسائلك إلى نموذج خارجي بعد.</div>
-<section><div class="sectionhead"><h2>ابدأ من هنا</h2><span>مسارات Oqab الرئيسية</span></div><div class="cards">
-<div class="card" data-open="agents"><div class="symbol">◈</div><h3>وكلاء ينفذون المهام</h3><p>خطط متعددة الخطوات مع مراجعة وموافقة منك.</p></div>
-<div class="card" data-open="studio"><div class="symbol">▧</div><h3>استوديو الصور والفيديو</h3><p>مساحة موحدة لمهام التوليد الإبداعي.</p></div>
-<div class="card" data-open="projects"><div class="symbol">⌘</div><h3>مساحة المشاريع</h3><p>نظّم أعمالك وملفاتك ومحادثاتك.</p></div>
-<div class="card" data-open="integrations"><div class="symbol">⛓</div><h3>اربط أدواتك</h3><p>GitHub وCanva وVercel ضمن صلاحيات آمنة.</p></div>
-</div></section>
-<div class="bottomgrid"><section class="panel"><h3>التكاملات القادمة</h3><div class="integration"><span>◉ GitHub</span><span class="connect">قريباً</span></div><div class="integration"><span>◈ Canva</span><span class="connect">قريباً</span></div><div class="integration"><span>▲ Vercel</span><span class="connect">قريباً</span></div></section><section class="panel"><h3>حالة المنظومة</h3><div class="status"><i class="dot"></i> واجهة المعاينة تعمل محلياً</div><p class="notice">المحادثة الحقيقية، حفظ الحسابات، توليد الوسائط، والوكلاء تحتاج ربط Backend ومزودي نماذج قبل تفعيلها.</p></section></div>
-<div class="chatview" id="chatview"><div class="sectionhead"><h2 id="chatTitle">محادثة جديدة</h2><span>جلسة تجريبية على هذا الجهاز</span></div><div class="chatlog" id="chatlog"></div></div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/" aria-label="Oqab AI home">
+      <span class="brand-mark"><img src="/oqab-logo.webp" alt=""></span>
+      <span class="brand-copy"><b>OQAB<span>.</span></b><small>INTELLIGENCE, UNLEASHED</small></span>
+    </a>
+    <button class="new-chat" id="newChat"><span class="plus">＋</span> محادثة جديدة <kbd>⌘ K</kbd></button>
+    <div class="nav-label">مساحة العمل</div>
+    <nav class="nav-list" aria-label="التنقل الرئيسي">
+      <button class="nav active" data-page="chat"><i>✳</i><span>المحادثة</span><b class="nav-shortcut">01</b></button>
+      <button class="nav" data-page="agents"><i>◇</i><span>الوكلاء الذكيون</span><b class="nav-shortcut">02</b></button>
+      <button class="nav" data-page="studio"><i>▧</i><span>استوديو الإبداع</span><b class="nav-shortcut">03</b></button>
+      <button class="nav" data-page="projects"><i>⌘</i><span>المشاريع</span><b class="nav-shortcut">04</b></button>
+      <button class="nav" data-page="integrations"><i>⌁</i><span>التكاملات</span><b class="nav-shortcut">05</b></button>
+    </nav>
+    <div class="nav-label recent-label">المحادثات المحفوظة</div>
+    <div class="recent-list" id="recentList" aria-label="المحادثات المحفوظة"></div>
+    <div class="sidebar-spacer"></div>
+    <div class="side-status">
+      <span class="status-orb"></span>
+      <div><b id="sideStatus">واجهة Oqab جاهزة</b><small id="sideStatusSub">بانتظار اتصال المحرك</small></div>
+      <span class="pulse-dot"></span>
+    </div>
+    <button class="settings-link" id="settings"><span>⚙</span> الإعدادات <span class="settings-arrow">↙</span></button>
+    <div class="profile">
+      <div class="profile-avatar">O</div>
+      <div class="profile-copy"><b>مساحة Oqab</b><small>الحساب المحلي</small></div>
+      <span class="profile-more">•••</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="mobile-menu" id="menuBtn" aria-label="فتح القائمة">☰</button>
+        <div class="breadcrumb"><span>مساحة العمل</span><i>/</i><b id="pageName">المحادثة</b></div>
+      </div>
+      <div class="topbar-end">
+        <div class="build-pill"><span></span> PREVIEW BUILD <b>V1.2</b></div>
+        <button class="top-icon" id="themeBtn" aria-label="تغيير المظهر" title="تغيير المظهر">◐</button>
+        <button class="top-avatar account-trigger" id="accountTrigger" type="button" aria-label="الحساب">O</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="home-view" id="homeView">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> THE NEXT GENERATION AI WORKSPACE</div>
+            <h1>فكّر أبعد.<br><span>أنجز بلا حدود.</span></h1>
+            <p>مساحة واحدة تجمع قوة الذكاء الاصطناعي مع أدواتك وأفكارك. ابدأ بسؤال، وانطلق نحو شيء أكبر.</p>
+            <div class="hero-meta"><span class="live-mark"></span> <span id="engineLabel">النظام جاهز لاستقبال طلبك</span><i></i><span>مصمم ليكبر معك</span></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+            <div class="orbit-core"><div class="core-glow"></div><img src="/oqab-logo.webp" alt=""></div>
+            <span class="orbit-point point-a"></span><span class="orbit-point point-b"></span><span class="orbit-point point-c"></span>
+            <div class="art-caption"><b>OQAB / 001</b><span>INTELLIGENCE SYSTEM</span></div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer-top"><span class="composer-label"><i>✳</i> ابدأ محادثة جديدة</span><span class="secure-label">مدخل آمن <b>↗</b></span></div>
+          <div class="composer">
+            <textarea id="prompt" rows="2" placeholder="اكتب فكرة، اسأل سؤالاً، أو صف المهمة التي تريد تنفيذها..."></textarea>
+            <div class="composer-bottom">
+              <div class="composer-tools">
+                <button class="mode-btn selected" data-mode="chat"><span>✳</span> محادثة</button>
+                <button class="mode-btn" data-mode="image"><span>▧</span> صورة</button>
+                <button class="mode-btn" data-mode="video"><span>▷</span> فيديو</button>
+                <button class="mode-btn" data-mode="agent"><span>◇</span> وكيل</button>
+                <select class="provider-select" id="providerSelect" aria-label="مصدر الذكاء الاصطناعي"><option value="auto">تلقائي</option></select><button class="attach-btn" id="attach" aria-label="إرفاق ملف">＋</button>
+              </div>
+              <button class="send-btn" id="send"><span>ابدأ الآن</span><b>↑</b></button>
+            </div>
+          </div>
+          <div class="composer-hint"><span>↵ للإرسال</span><span>SHIFT + ↵ لسطر جديد</span><span class="hint-separator"></span><span>لا تشارك كلمات المرور أو المفاتيح السرية</span></div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="section-kicker">EXPLORE THE ECOSYSTEM</span><h2>كل أدواتك. في مكان واحد.</h2></div>
+          <span class="section-count">01 <i>/</i> 04</span>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card" data-open="agents">
+            <div class="feature-top"><span class="feature-icon">◇</span><span class="feature-index">01 — AGENTS</span></div>
+            <div><h3>وكلاء أذكياء</h3><p>حوّل المهام الكبيرة إلى خطوات واضحة، مع تحكمك في كل إجراء.</p></div>
+            <span class="feature-arrow">↙</span>
+          </button>
+          <button class="feature-card" data-open="studio">
+            <div class="feature-top"><span class="feature-icon">▧</span><span class="feature-index">02 — STUDIO</span></div>
+            <div><h3>استوديو الإبداع</h3><p>مساحة موحدة لأفكار الصور والفيديو، عند ربط مزود التوليد.</p></div>
+            <span class="feature-arrow">↙</span>
+          </button>
+          <button class="feature-card" data-open="projects">
+            <div class="feature-top"><span class="feature-icon">⌘</span><span class="feature-index">03 — PROJECTS</span></div>
+            <div><h3>مشاريعك وملفاتك</h3><p>نظّم أعمالك ومحادثاتك في مساحات عمل أكثر وضوحاً.</p></div>
+            <span class="feature-arrow">↙</span>
+          </button>
+          <button class="feature-card" data-open="integrations">
+            <div class="feature-top"><span class="feature-icon">⌁</span><span class="feature-index">04 — CONNECT</span></div>
+            <div><h3>اتصال بلا تعقيد</h3><p>هيكل جاهز للتكامل مع خدماتك، بصلاحيات محددة وآمنة.</p></div>
+            <span class="feature-arrow">↙</span>
+          </button>
+        </div>
+        <div class="bottom-row">
+          <div class="bottom-note"><span class="note-symbol">✳</span><div><b>مساحة عمل تتطور معك</b><small>واجهة واحدة. أدوات متعددة. وتحكمك دائماً في المنتصف.</small></div></div>
+          <div class="bottom-version"><span>DESIGNED FOR WHAT'S NEXT</span><b>OQAB AI <i>©</i> 2026</b></div>
+        </div>
+      </section>
+
+      <section class="chat-view hidden" id="chatView">
+        <div class="chat-heading"><div><span class="section-kicker">YOUR PRIVATE WORKSPACE</span><h1 id="chatTitle">محادثة جديدة</h1></div><button class="clear-chat" id="clearChat">＋ محادثة جديدة</button></div>
+        <div class="chat-log" id="chatlog"></div>
+        <div class="chat-composer">
+          <textarea id="chatPrompt" rows="2" placeholder="اكتب رسالتك التالية..."></textarea>
+          <select class="provider-select chat-provider-select" id="chatProviderSelect" aria-label="مصدر الذكاء الاصطناعي"><option value="auto">تلقائي</option></select><button class="send-btn" id="chatSend"><span>إرسال</span><b>↑</b></button>
+        </div>
+        <p class="chat-disclaimer">قد يخطئ الذكاء الاصطناعي. راجع المعلومات المهمة قبل الاعتماد عليها.</p>
+      </section>
+
+      <section class="placeholder-view hidden" id="placeholderView">
+        <div class="placeholder-art"><span>✳</span><div></div></div>
+        <span class="section-kicker" id="placeholderKicker">COMING INTO FOCUS</span>
+        <h1 id="placeholderTitle">مساحة جديدة قيد البناء</h1>
+        <p id="placeholderText">نعمل على تجهيز هذه المساحة ضمن منظومة Oqab AI.</p>
+        <span class="coming-pill"><i></i> قيد التطوير</span>
+      </section>
+    </div>
+    <footer class="footer"><span>OQAB AI <i>—</i> BUILT TO THINK BIGGER</span><span>MADE FOR THE NEXT MOVE <b>↗</b></span></footer>
+  </main>
 </div>
-<footer>OQAB AI · BUILD THE NEXT POSSIBILITY · 2026</footer>
-</main></div>
-<div class="toast" id="toast"></div>
+
+<div class="auth-backdrop" id="authBackdrop">
+ <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <button class="auth-close" id="authClose" type="button" aria-label="إغلاق">×</button>
+  <div class="auth-brand"><img src="/oqab-logo.webp" alt=""><span>OQAB AI</span></div>
+  <span class="section-kicker">YOUR ACCOUNT, YOUR WORKSPACE</span>
+  <h2 id="authTitle">مرحباً بعودتك</h2>
+  <p id="authSubtitle">سجّل الدخول للمتابعة إلى مساحة Oqab الخاصة بك.</p>
+  <form id="authForm">
+   <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+   <label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+   <button class="auth-submit" id="authSubmit" type="submit">تسجيل الدخول</button>
+  </form>
+  <button class="auth-switch" id="authSwitch" type="button">ليس لديك حساب؟ أنشئ حساباً</button>
+  <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+  <p class="auth-footnote">يتم التحقق من الحساب عبر Supabase. لا تشارك كلمة مرورك مع أي شخص.</p>
+ </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const $=s=>document.querySelector(s);let mode="chat",page="chat";
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-function go(p){page=p;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));const names={chat:"المحادثة",agents:"الوكلاء AI",studio:"استوديو الإبداع",projects:"المشاريع",integrations:"التكاملات"};$("#crumb").innerHTML='مساحة العمل <span style="color:#40566d">/</span> '+names[p];if(p==="chat"){$("#home").querySelector(".hero").style.display="";$("#composer").style.display="";$("#home").querySelectorAll(".home-hide").forEach(x=>x.style.display="");$("#chatview").style.display="none"}else{const msgs={agents:"قريباً: منشئ الوكلاء، توزيع المهام، سجل التنفيذ، وموافقات المستخدم.",studio:"قريباً: توليد الصور والفيديو وإدارة ملفاتك الإبداعية.",projects:"قريباً: مشاريعك ومساحات العمل والملفات المرتبطة بها.",integrations:"قريباً: ربط GitHub وCanva وVercel عبر OAuth وصلاحيات محددة."};$("#home").querySelector(".hero").style.display="none";$("#composer").style.display="none";$("#chatview").style.display="block";$("#chatTitle").textContent=names[p];$("#chatlog").innerHTML='<div class="bubble aibubble">'+msgs[p]+'</div>'}}
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.open)));document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));const hints={chat:"اكتب سؤالك أو صف المهمة التي تريد من Oqab تنفيذها...",image:"صف الصورة التي تريد إنشاءها...",video:"اكتب فكرة الفيديو ومشاهده...",agent:"صف المهمة التي تريد من الوكيل التخطيط لها..."};$("#prompt").placeholder=hints[mode]}));
-$("#send").addEventListener("click",()=>{const v=$("#prompt").value.trim();if(!v){toast("اكتب رسالتك أولاً");return}$("#chatview").style.display="block";$("#chatTitle").textContent="جلسة تجريبية";$("#chatlog").innerHTML+='<div class="bubble userbubble"></div><div class="bubble aibubble">تم استلام طلبك في واجهة المعاينة. عند توصيل محرك الذكاء الاصطناعي سيتم تنفيذ وضع '+mode+' من خلال الخادم الآمن. هذه النسخة لا ترسل البيانات إلى أي مزود خارجي.</div>';$("#chatlog").children[$("#chatlog").children.length-2].textContent=v;$("#home").querySelector(".hero").style.display="none";$("#home").querySelectorAll(".cards,.bottomgrid,.sectionhead").forEach(x=>x.style.display="none");$("#prompt").value="";$("#chatview").scrollIntoView({behavior:"smooth"})});
-$("#newChat").addEventListener("click",()=>{go("chat");$("#chatlog").innerHTML="";$("#home").querySelectorAll(".cards,.bottomgrid,.sectionhead").forEach(x=>x.style.display="");$("#prompt").value="";toast("بدأت جلسة جديدة")});$("#attach").addEventListener("click",()=>toast("رفع الملفات سيتم تفعيله مع Backend التخزين"));$("#settings").addEventListener("click",()=>toast("الإعدادات ستضاف مع نظام الحسابات"));if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+const $=s=>document.querySelector(s);
+const API_BASE=window.OQAB_API_BASE_URL||"";
+let mode="chat",page="chat",capabilities={chat:false};
+let chatHistory=[],activeConversationId=null,authConfig=null,authSession=null,authMode="login",selectedProvider="auto";
+const AUTH_STORAGE_KEY="oqab.auth.session.v1";
+const STORAGE_KEY="oqab.conversations.v1";
+function readAuthSession(){try{return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)||"null")}catch{return null}}
+function storeAuthSession(session){authSession=session;if(session)localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(session));else localStorage.removeItem(AUTH_STORAGE_KEY);updateAccountUI()}
+function updateAccountUI(){
+ const signed=!!(authSession&&authSession.access_token);
+ $("#accountTrigger").textContent=signed?(authSession.user?.email||"O").slice(0,1).toUpperCase():"O";
+ document.querySelector(".profile-copy b").textContent=signed?(authSession.user?.email||"حسابك"):"زائر";
+ document.querySelector(".profile-copy small").textContent=signed?"حساب متصل":"لم تسجل الدخول";
+ $("#accountTrigger").title=signed?"إدارة الحساب وتسجيل الخروج":"تسجيل الدخول";
+}
+function openAuth(){if(authSession?.access_token){if(confirm("هل تريد تسجيل الخروج من Oqab AI؟"))logout();return}$("#authBackdrop").classList.add("visible");$("#authEmail").focus()}
+function closeAuth(){$("#authBackdrop").classList.remove("visible")}
+function setAuthMode(mode){authMode=mode;$("#authTitle").textContent=mode==="login"?"مرحباً بعودتك":"أنشئ حساب Oqab";$("#authSubtitle").textContent=mode==="login"?"سجّل الدخول للمتابعة إلى مساحة Oqab الخاصة بك.":"أنشئ حساباً بالبريد الإلكتروني وكلمة مرور لا تقل عن 8 أحرف." ;$("#authSubmit").textContent=mode==="login"?"تسجيل الدخول":"إنشاء الحساب";$("#authSwitch").textContent=mode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب بالفعل؟ سجّل الدخول";$("#authPassword").autocomplete=mode==="login"?"current-password":"new-password";$("#authMessage").textContent=""}
+async function authRequest(path,body){
+ if(!authConfig?.configured)throw new Error("تسجيل الدخول غير جاهز: أضف إعدادات Supabase إلى Vercel أولاً.");
+ const response=await fetch(authConfig.supabase_url.replace(/\/$/,"")+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":authConfig.supabase_anon_key},body:JSON.stringify(body)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"تعذر إكمال طلب الحساب.");
+ return data;
+}
+async function refreshAuthSession(){
+ if(!authSession?.refresh_token||!authConfig?.configured)return false;
+ try{
+  const data=await authRequest("token?grant_type=refresh_token",{refresh_token:authSession.refresh_token});
+  if(!data.access_token)return false;
+  storeAuthSession({...authSession,...data,user:data.user||authSession.user});
+  return true;
+ }catch{return false}
+}
+async function verifySession(){
+ if(!authSession?.access_token)return false;
+ try{
+  let response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});
+  if(response.status===401&&await refreshAuthSession())response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});
+  if(response.ok){const data=await response.json();authSession.user=data.user;storeAuthSession(authSession);return true}
+  if(response.status===401)storeAuthSession(null);
+  return false;
+ }catch{return false}
+}
+async function logout(){try{if(authSession?.access_token&&authConfig?.configured)await fetch(authConfig.supabase_url.replace(/\/$/,"")+"/auth/v1/logout",{method:"POST",headers:{"apikey":authConfig.supabase_anon_key,"Authorization":"Bearer "+authSession.access_token}})}catch{}storeAuthSession(null);newChat();toast("تم تسجيل الخروج")}
+async function submitAuth(event){
+ event.preventDefault();const email=$("#authEmail").value.trim(),password=$("#authPassword").value,button=$("#authSubmit");button.disabled=true;button.textContent="جارٍ الاتصال...";
+ try{
+  const data=await authRequest(authMode==="login"?"token?grant_type=password":"signup",{email,password});
+  if(data.access_token){storeAuthSession({...data,user:data.user});closeAuth();toast(authMode==="login"?"تم تسجيل الدخول بنجاح":"تم إنشاء حسابك بنجاح");await verifySession()}
+  else{$("#authMessage").textContent="تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. أكّد الحساب ثم سجّل الدخول."}
+ }catch(error){$("#authMessage").textContent=error.message}
+ finally{button.disabled=false;button.textContent=authMode==="login"?"تسجيل الدخول":"إنشاء الحساب"}
+}
+function renderProviderOptions(){
+ const providers=[{id:"auto",name:"تلقائي — تبديل بين المصادر"},...(capabilities.providers||[])];
+ ["#providerSelect","#chatProviderSelect"].forEach(selector=>{const select=$(selector);if(!select)return;select.replaceChildren();providers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.id==="auto"?p.name:p.name+" · "+p.model;select.appendChild(option)});select.value=selectedProvider});
+}
+
+function readConversations(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages)).slice(0,40):[]}catch{return []}}
+let conversations=readConversations();
+function persistConversations(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations.slice(0,40).map(c=>({...c,messages:c.messages.slice(-80)}))))}catch{toast("مساحة حفظ المحادثات ممتلئة على هذا الجهاز")}}
+function renderRecentConversations(){
+ const list=$("#recentList");list.replaceChildren();
+ conversations.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{
+  const button=document.createElement("button");button.className="recent-item"+(item.id===activeConversationId?" active":"");button.type="button";button.textContent=item.title||"محادثة جديدة";button.title=item.title||"محادثة جديدة";button.addEventListener("click",()=>openConversation(item.id));list.appendChild(button);
+ });
+ if(!conversations.length){const empty=document.createElement("p");empty.className="recent-empty";empty.textContent="لا توجد محادثات بعد";list.appendChild(empty)}
+}
+function saveConversation(){
+ if(!activeConversationId||!chatHistory.length)return;
+ const first=chatHistory.find(m=>m.role==="user"),title=first?first.content.slice(0,42):"محادثة جديدة",now=Date.now(),found=conversations.find(c=>c.id===activeConversationId);
+ if(found){found.title=title;found.messages=chatHistory.slice(-80);found.updatedAt=now}else conversations.unshift({id:activeConversationId,title,messages:chatHistory.slice(-80),updatedAt:now});
+ conversations.sort((a,b)=>b.updatedAt-a.updatedAt);conversations=conversations.slice(0,40);persistConversations();renderRecentConversations();
+}
+function openConversation(id){
+ const item=conversations.find(c=>c.id===id);if(!item)return;
+ activeConversationId=id;chatHistory=item.messages.slice(-80);$("#chatlog").replaceChildren();chatHistory.forEach(m=>addBubble(m.content,m.role==="user"?"user":"ai"));
+ $("#chatTitle").textContent=item.title||"محادثة";setPage("chat");$("#homeView").classList.add("hidden");$("#placeholderView").classList.add("hidden");$("#chatView").classList.remove("hidden");renderRecentConversations();
+}
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(window._oqabToast);window._oqabToast=setTimeout(()=>el.classList.remove("show"),2800)}
+function setPage(next){
+ page=next;
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===next));
+ const labels={chat:"المحادثة",agents:"الوكلاء الذكيون",studio:"استوديو الإبداع",projects:"المشاريع",integrations:"التكاملات"};
+ $("#pageName").textContent=labels[next]||"الإعدادات";
+ $("#homeView").classList.toggle("hidden",next!=="chat");
+ $("#chatView").classList.add("hidden");
+ $("#placeholderView").classList.toggle("hidden",next==="chat");
+ if(next!=="chat"){
+  const content={
+   agents:["AGENT WORKSPACE","الوكلاء الذكيون","مساحة بناء الوكلاء وتوزيع المهام ومراجعة خطوات التنفيذ. ستظهر الأدوات المتاحة بعد اكتمال محرك الوكلاء والصلاحيات."],
+   studio:["CREATIVE STUDIO","استوديو الإبداع","مساحة تجهيز أوصاف الصور والفيديو وربط مزودي التوليد. التوليد الفعلي غير مفعّل حتى إعداد مزود الخدمة."],
+   projects:["PROJECTS & FILES","مشاريعك وملفاتك","مساحة لتنظيم المشاريع والملفات وسجل العمل. سيتم تفعيل الحفظ والمزامنة مع خدمة التخزين."],
+   integrations:["CONNECTED SERVICES","التكاملات","اربط الخدمات الخارجية من خلال OAuth وصلاحيات دقيقة. لا توجد اتصالات خارجية مفعّلة في هذه النسخة."]
+  }[next]||["SETTINGS","إعدادات Oqab","إدارة التفضيلات والحساب والأمان."];
+  $("#placeholderKicker").textContent=content[0];$("#placeholderTitle").textContent=content[1];$("#placeholderText").textContent=content[2];
+ }
+ $("#sidebar").classList.remove("open");
+}
+function addBubble(text,who){
+ const bubble=document.createElement("article");bubble.className="message "+(who==="user"?"message-user":"message-ai");
+ const mark=document.createElement("span");mark.className="message-mark";mark.textContent=who==="user"?"أنت":"O";
+ const body=document.createElement("div");body.className="message-body";
+ const label=document.createElement("b");label.textContent=who==="user"?"أنت":"Oqab AI";
+ const content=document.createElement("p");content.textContent=text;
+ body.append(label,content);bubble.append(mark,body);$("#chatlog").appendChild(bubble);bubble.scrollIntoView({behavior:"smooth",block:"end"});
+}
+async function requestReply(value){
+ const appendAssistant=content=>{chatHistory.push({role:"assistant",content});addBubble(content,"ai");saveConversation()};
+ if(!capabilities.chat){appendAssistant("واجهة Oqab جاهزة، لكن محرك المحادثة غير متصل حالياً. يلزم إعداد مزود نموذج في بيئة Vercel لتفعيل الردود الحقيقية.");return}
+ try{
+  const response=await fetch(API_BASE+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+authSession.access_token},body:JSON.stringify({message:value,mode,provider:selectedProvider,history:chatHistory.slice(0,-1).slice(-24)})});
+  const data=await response.json().catch(()=>({detail:"استجابة غير مفهومة من الخادم."}));
+  if(!response.ok)throw new Error(data.detail||"تعذر تنفيذ الطلب.");
+  appendAssistant(data.answer||"لم يصل رد من النموذج.");if(data.fallback_used)toast("تم التحويل تلقائياً إلى "+data.provider_name);
+ }catch(error){appendAssistant("تعذر إكمال الطلب: "+error.message)}
+}
+async function sendFrom(input,button){
+ const value=input.value.trim();if(!value){toast("اكتب رسالتك أولاً");return}if(!authSession?.access_token){openAuth();toast("سجّل الدخول أولاً");return}if(!capabilities.auth){toast("خدمة الحسابات غير مهيأة بعد على الخادم");return}
+ button.disabled=true;button.classList.add("loading");const original=button.innerHTML;button.innerHTML="<span>لحظة واحدة</span><b>···</b>";
+ if(page!=="chat"){setPage("chat")}
+ $("#homeView").classList.add("hidden");$("#chatView").classList.remove("hidden");
+ if(!activeConversationId)activeConversationId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2));
+ if(!chatHistory.length)$("#chatTitle").textContent=value.length>34?value.slice(0,34)+"…":value;
+ chatHistory.push({role:"user",content:value});addBubble(value,"user");input.value="";saveConversation();
+ await requestReply(value);
+ button.disabled=false;button.classList.remove("loading");button.innerHTML=original;input.focus();
+}
+document.querySelectorAll(".nav").forEach(button=>button.addEventListener("click",()=>setPage(button.dataset.page)));
+document.querySelectorAll("[data-open]").forEach(button=>button.addEventListener("click",()=>setPage(button.dataset.open)));
+document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
+ mode=button.dataset.mode;document.querySelectorAll("[data-mode]").forEach(item=>item.classList.toggle("selected",item===button));
+ const hints={chat:"اكتب فكرة، اسأل سؤالاً، أو صف المهمة التي تريد تنفيذها...",image:"صف الصورة التي تتخيلها بالتفصيل...",video:"اكتب فكرة الفيديو والمشهد الذي تريد إنشاءه...",agent:"صف المهمة التي تريد من الوكيل التخطيط لها..."};
+ $("#prompt").placeholder=hints[mode];toast("تم اختيار وضع "+({chat:"المحادثة",image:"الصورة",video:"الفيديو",agent:"الوكيل"}[mode]));
+}));
+$("#send").addEventListener("click",()=>sendFrom($("#prompt"),$("#send")));
+$("#prompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendFrom($("#prompt"),$("#send"))}});
+$("#chatSend").addEventListener("click",()=>sendFrom($("#chatPrompt"),$("#chatSend")));
+$("#chatPrompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendFrom($("#chatPrompt"),$("#chatSend"))}});
+function newChat(){chatHistory=[];activeConversationId=null;$("#chatlog").replaceChildren();$("#chatTitle").textContent="محادثة جديدة";$("#prompt").value="";$("#chatPrompt").value="";renderRecentConversations();setPage("chat");toast("مساحة جديدة، ابدأ فكرتك")}
+$("#newChat").addEventListener("click",newChat);$("#clearChat").addEventListener("click",newChat);
+$("#attach").addEventListener("click",()=>toast("رفع الملفات سيتاح بعد ربط خدمة التخزين."));
+$("#settings").addEventListener("click",()=>{openAuth()});
+$("#accountTrigger").addEventListener("click",openAuth);
+$("#authClose").addEventListener("click",closeAuth);
+$("#authBackdrop").addEventListener("click",event=>{if(event.target.id==="authBackdrop")closeAuth()});
+$("#authSwitch").addEventListener("click",()=>setAuthMode(authMode==="login"?"signup":"login"));
+$("#authForm").addEventListener("submit",submitAuth);
+$("#providerSelect").addEventListener("change",event=>{selectedProvider=event.target.value;$("#chatProviderSelect").value=selectedProvider});
+$("#chatProviderSelect").addEventListener("change",event=>{selectedProvider=event.target.value;$("#providerSelect").value=selectedProvider});
+$("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light-mode");toast(document.body.classList.contains("light-mode")?"تم تفعيل المظهر الفاتح":"تم تفعيل المظهر الداكن")});
+$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();newChat();$("#prompt").focus()}if(event.key==="Escape")$("#sidebar").classList.remove("open")});
+renderRecentConversations();
+authSession=readAuthSession();updateAccountUI();
+Promise.all([
+ fetch(API_BASE+"/v1/auth/config").then(r=>r.json()).catch(()=>({configured:false})),
+ fetch(API_BASE+"/v1/capabilities").then(r=>r.json()).catch(()=>({}))
+]).then(async ([authData,data])=>{
+ authConfig=authData;capabilities=data||{};renderProviderOptions();
+ if(authSession?.access_token){const valid=await verifySession();if(!valid)toast("انتهت الجلسة، سجّل الدخول مرة أخرى")}
+ if(!authConfig.configured){$("#authMessage").textContent="تسجيل الدخول يحتاج إعداد Supabase على الخادم."}
+ const connected=!!data.chat;
+ $("#engineLabel").textContent=connected?"محركات الذكاء متصلة وجاهزة":(data.providers?.length?"مصادر AI متصلة — سجّل الدخول":"الواجهة جاهزة — أضف مفاتيح مزودي AI");
+ $("#sideStatus").textContent=connected?"محركات الذكاء متصلة":"واجهة Oqab جاهزة";
+ $("#sideStatusSub").textContent=(data.providers||[]).length+" مزود AI متاح";
+}).catch(()=>{$("#engineLabel").textContent="تعذر الوصول إلى الخادم — الواجهة تعمل في وضع المعاينة";$("#sideStatusSub").textContent="الخادم غير متاح"});
+/* capabilities are loaded together with auth configuration */
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
-</body></html>
+</body>
+</html>
