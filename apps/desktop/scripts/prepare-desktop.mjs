@@ -27,5 +27,5 @@ const configured = page.replace(
   '<script>window.OQAB_API_BASE_URL = "https://oqab-ai-open.vercel.app";</script></head>',
 );
 await writeFile(pagePath, configured, "utf8");
-execSync(`npx tauri icon "${resolve(repoRoot, "public/oqab-logo.webp")}" --fit contain`, { cwd: resolve(here, ".."), stdio: "inherit" });
+execSync(`npx tauri icon "${resolve(repoRoot, "public/oqab-logo.webp")}" --output "${resolve(here, "../src-tauri/icons")}" --fit contain`, { cwd: resolve(here, ".."), stdio: "inherit" });
 console.log("Prepared Oqab desktop web assets and native icons.");
