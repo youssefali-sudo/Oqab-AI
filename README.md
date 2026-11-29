@@ -10,18 +10,18 @@ Oqab AI is an Arabic-first AI workspace with a shared web core and native client
 - **Windows + Linux:** Tauri 2 desktop shell using the shared web client.
 - **Build automation:** GitHub Actions runs API tests and builds an Android debug APK plus Windows/Linux desktop bundles.
 
-Not yet implemented: account registration, cross-device conversation sync, agent orchestration, image/video generation, audio, OAuth integrations, billing, and production-grade observability. Local chat history is stored only in the browser/app on the current device; it is not encrypted or synchronized yet. The Android/desktop wrappers are source foundations; do not treat them as released installers until CI artifacts have built successfully.
+Account registration and login are implemented through Supabase Auth and require the project URL + anon key in Vercel. The chat API verifies Supabase access tokens server-side. Multi-provider routing supports OpenRouter, Groq, Google Gemini (OpenAI-compatible endpoint), Mistral, Cerebras, and a custom OpenAI-compatible endpoint, with ordered fallback. Cross-device conversation sync, agent orchestration, image/video generation, audio, OAuth integrations, billing, and production-grade observability are not yet implemented. Local chat history is stored only in the browser/app on the current device; it is not encrypted or synchronized yet. The Android/desktop wrappers are source foundations; do not treat them as released installers until CI artifacts have built successfully.
 
 ## Enable live AI chat
 
-Configure these server-side environment variables in the Vercel project:
+Configure these environment variables in Vercel before using account login and live chat:
 
 - `OQAB_MODEL_BASE_URL` — OpenAI-compatible provider base URL.
 - `OQAB_MODEL_API_KEY` — provider key (secret).
 - `OQAB_MODEL_NAME` — model identifier.
 - `OQAB_ALLOWED_ORIGINS` — optional comma-separated browser origins if the API is called cross-origin.
 
-Never place provider keys in browser code, Android assets, desktop bundles, or Git. The API returns an explicit unavailable response until the three model variables are configured. Image, video, and agent modes remain disabled and are not represented as working.
+Never place provider keys in browser code, Android assets, desktop bundles, or Git. The API verifies every chat request against Supabase Auth and keeps all model keys server-side. At least one provider key + model pair must be configured. The default router tries providers in the configured order and falls back after a provider error. Image, video, and agent modes remain disabled and are not represented as working.
 
 ## Repository layout
 

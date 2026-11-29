@@ -55,7 +55,7 @@
       <div class="topbar-end">
         <div class="build-pill"><span></span> PREVIEW BUILD <b>V1.2</b></div>
         <button class="top-icon" id="themeBtn" aria-label="تغيير المظهر" title="تغيير المظهر">◐</button>
-        <div class="top-avatar">O</div>
+        <button class="top-avatar account-trigger" id="accountTrigger" type="button" aria-label="الحساب">O</button>
       </div>
     </header>
 
@@ -86,7 +86,7 @@
                 <button class="mode-btn" data-mode="image"><span>▧</span> صورة</button>
                 <button class="mode-btn" data-mode="video"><span>▷</span> فيديو</button>
                 <button class="mode-btn" data-mode="agent"><span>◇</span> وكيل</button>
-                <button class="attach-btn" id="attach" aria-label="إرفاق ملف">＋</button>
+                <select class="provider-select" id="providerSelect" aria-label="مصدر الذكاء الاصطناعي"><option value="auto">تلقائي</option></select><button class="attach-btn" id="attach" aria-label="إرفاق ملف">＋</button>
               </div>
               <button class="send-btn" id="send"><span>ابدأ الآن</span><b>↑</b></button>
             </div>
@@ -131,7 +131,7 @@
         <div class="chat-log" id="chatlog"></div>
         <div class="chat-composer">
           <textarea id="chatPrompt" rows="2" placeholder="اكتب رسالتك التالية..."></textarea>
-          <button class="send-btn" id="chatSend"><span>إرسال</span><b>↑</b></button>
+          <select class="provider-select chat-provider-select" id="chatProviderSelect" aria-label="مصدر الذكاء الاصطناعي"><option value="auto">تلقائي</option></select><button class="send-btn" id="chatSend"><span>إرسال</span><b>↑</b></button>
         </div>
         <p class="chat-disclaimer">قد يخطئ الذكاء الاصطناعي. راجع المعلومات المهمة قبل الاعتماد عليها.</p>
       </section>
@@ -147,13 +147,70 @@
     <footer class="footer"><span>OQAB AI <i>—</i> BUILT TO THINK BIGGER</span><span>MADE FOR THE NEXT MOVE <b>↗</b></span></footer>
   </main>
 </div>
+
+<div class="auth-backdrop" id="authBackdrop">
+ <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <button class="auth-close" id="authClose" type="button" aria-label="إغلاق">×</button>
+  <div class="auth-brand"><img src="/oqab-logo.webp" alt=""><span>OQAB AI</span></div>
+  <span class="section-kicker">YOUR ACCOUNT, YOUR WORKSPACE</span>
+  <h2 id="authTitle">مرحباً بعودتك</h2>
+  <p id="authSubtitle">سجّل الدخول للمتابعة إلى مساحة Oqab الخاصة بك.</p>
+  <form id="authForm">
+   <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+   <label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+   <button class="auth-submit" id="authSubmit" type="submit">تسجيل الدخول</button>
+  </form>
+  <button class="auth-switch" id="authSwitch" type="button">ليس لديك حساب؟ أنشئ حساباً</button>
+  <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+  <p class="auth-footnote">يتم التحقق من الحساب عبر Supabase. لا تشارك كلمة مرورك مع أي شخص.</p>
+ </section>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);
 const API_BASE=window.OQAB_API_BASE_URL||"";
 let mode="chat",page="chat",capabilities={chat:false};
-let chatHistory=[],activeConversationId=null;
+let chatHistory=[],activeConversationId=null,authConfig=null,authSession=null,authMode="login",selectedProvider="auto";
+const AUTH_STORAGE_KEY="oqab.auth.session.v1";
 const STORAGE_KEY="oqab.conversations.v1";
+function readAuthSession(){try{return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)||"null")}catch{return null}}
+function storeAuthSession(session){authSession=session;if(session)localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(session));else localStorage.removeItem(AUTH_STORAGE_KEY);updateAccountUI()}
+function updateAccountUI(){
+ const signed=!!(authSession&&authSession.access_token);
+ $("#accountTrigger").textContent=signed?(authSession.user?.email||"O").slice(0,1).toUpperCase():"O";
+ document.querySelector(".profile-copy b").textContent=signed?(authSession.user?.email||"حسابك"):"زائر";
+ document.querySelector(".profile-copy small").textContent=signed?"حساب متصل":"لم تسجل الدخول";
+ $("#accountTrigger").title=signed?"إدارة الحساب وتسجيل الخروج":"تسجيل الدخول";
+}
+function openAuth(){if(authSession?.access_token){if(confirm("هل تريد تسجيل الخروج من Oqab AI؟"))logout();return}$("#authBackdrop").classList.add("visible");$("#authEmail").focus()}
+function closeAuth(){$("#authBackdrop").classList.remove("visible")}
+function setAuthMode(mode){authMode=mode;$("#authTitle").textContent=mode==="login"?"مرحباً بعودتك":"أنشئ حساب Oqab";$("#authSubtitle").textContent=mode==="login"?"سجّل الدخول للمتابعة إلى مساحة Oqab الخاصة بك.":"أنشئ حساباً بالبريد الإلكتروني وكلمة مرور لا تقل عن 8 أحرف." ;$("#authSubmit").textContent=mode==="login"?"تسجيل الدخول":"إنشاء الحساب";$("#authSwitch").textContent=mode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب بالفعل؟ سجّل الدخول";$("#authPassword").autocomplete=mode==="login"?"current-password":"new-password";$("#authMessage").textContent=""}
+async function authRequest(path,body){
+ if(!authConfig?.configured)throw new Error("تسجيل الدخول غير جاهز: أضف إعدادات Supabase إلى Vercel أولاً.");
+ const response=await fetch(authConfig.supabase_url.replace(/\/$/,"")+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":authConfig.supabase_anon_key},body:JSON.stringify(body)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"تعذر إكمال طلب الحساب.");
+ return data;
+}
+async function verifySession(){
+ if(!authSession?.access_token)return false;
+ try{const response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});if(response.ok){const data=await response.json();authSession.user=data.user;storeAuthSession(authSession);return true}if(response.status===401)storeAuthSession(null);return false}catch{return false}
+}
+async function logout(){try{if(authSession?.access_token&&authConfig?.configured)await fetch(authConfig.supabase_url.replace(/\/$/,"")+"/auth/v1/logout",{method:"POST",headers:{"apikey":authConfig.supabase_anon_key,"Authorization":"Bearer "+authSession.access_token}})}catch{}storeAuthSession(null);newChat();toast("تم تسجيل الخروج")}
+async function submitAuth(event){
+ event.preventDefault();const email=$("#authEmail").value.trim(),password=$("#authPassword").value,button=$("#authSubmit");button.disabled=true;button.textContent="جارٍ الاتصال...";
+ try{
+  const data=await authRequest(authMode==="login"?"token?grant_type=password":"signup",{email,password});
+  if(data.access_token){storeAuthSession({...data,user:data.user});closeAuth();toast(authMode==="login"?"تم تسجيل الدخول بنجاح":"تم إنشاء حسابك بنجاح");await verifySession()}
+  else{$("#authMessage").textContent="تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. أكّد الحساب ثم سجّل الدخول."}
+ }catch(error){$("#authMessage").textContent=error.message}
+ finally{button.disabled=false;button.textContent=authMode==="login"?"تسجيل الدخول":"إنشاء الحساب"}
+}
+function renderProviderOptions(){
+ const providers=[{id:"auto",name:"تلقائي — تبديل بين المصادر"},...(capabilities.providers||[])];
+ ["#providerSelect","#chatProviderSelect"].forEach(selector=>{const select=$(selector);if(!select)return;select.replaceChildren();providers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.id==="auto"?p.name:p.name+" · "+p.model;select.appendChild(option)});select.value=selectedProvider});
+}
+
 function readConversations(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages)).slice(0,40):[]}catch{return []}}
 let conversations=readConversations();
 function persistConversations(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations.slice(0,40).map(c=>({...c,messages:c.messages.slice(-80)}))))}catch{toast("مساحة حفظ المحادثات ممتلئة على هذا الجهاز")}}
@@ -207,14 +264,14 @@ async function requestReply(value){
  const appendAssistant=content=>{chatHistory.push({role:"assistant",content});addBubble(content,"ai");saveConversation()};
  if(!capabilities.chat){appendAssistant("واجهة Oqab جاهزة، لكن محرك المحادثة غير متصل حالياً. يلزم إعداد مزود نموذج في بيئة Vercel لتفعيل الردود الحقيقية.");return}
  try{
-  const response=await fetch(API_BASE+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value,mode,history:chatHistory.slice(0,-1).slice(-24)})});
+  const response=await fetch(API_BASE+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+authSession.access_token},body:JSON.stringify({message:value,mode,provider:selectedProvider,history:chatHistory.slice(0,-1).slice(-24)})});
   const data=await response.json().catch(()=>({detail:"استجابة غير مفهومة من الخادم."}));
   if(!response.ok)throw new Error(data.detail||"تعذر تنفيذ الطلب.");
-  appendAssistant(data.answer||"لم يصل رد من النموذج.");
+  appendAssistant(data.answer||"لم يصل رد من النموذج.");if(data.fallback_used)toast("تم التحويل تلقائياً إلى "+data.provider_name);
  }catch(error){appendAssistant("تعذر إكمال الطلب: "+error.message)}
 }
 async function sendFrom(input,button){
- const value=input.value.trim();if(!value){toast("اكتب رسالتك أولاً");return}
+ const value=input.value.trim();if(!value){toast("اكتب رسالتك أولاً");return}if(!authSession?.access_token){openAuth();toast("سجّل الدخول أولاً");return}if(!capabilities.auth){toast("خدمة الحسابات غير مهيأة بعد على الخادم");return}
  button.disabled=true;button.classList.add("loading");const original=button.innerHTML;button.innerHTML="<span>لحظة واحدة</span><b>···</b>";
  if(page!=="chat"){setPage("chat")}
  $("#homeView").classList.add("hidden");$("#chatView").classList.remove("hidden");
@@ -238,17 +295,32 @@ $("#chatPrompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!eve
 function newChat(){chatHistory=[];activeConversationId=null;$("#chatlog").replaceChildren();$("#chatTitle").textContent="محادثة جديدة";$("#prompt").value="";$("#chatPrompt").value="";renderRecentConversations();setPage("chat");toast("مساحة جديدة، ابدأ فكرتك")}
 $("#newChat").addEventListener("click",newChat);$("#clearChat").addEventListener("click",newChat);
 $("#attach").addEventListener("click",()=>toast("رفع الملفات سيتاح بعد ربط خدمة التخزين."));
-$("#settings").addEventListener("click",()=>{setPage("settings");toast("إعدادات الحساب ستضاف في مرحلة الحسابات.")});
+$("#settings").addEventListener("click",()=>{openAuth()});
+$("#accountTrigger").addEventListener("click",openAuth);
+$("#authClose").addEventListener("click",closeAuth);
+$("#authBackdrop").addEventListener("click",event=>{if(event.target.id==="authBackdrop")closeAuth()});
+$("#authSwitch").addEventListener("click",()=>setAuthMode(authMode==="login"?"signup":"login"));
+$("#authForm").addEventListener("submit",submitAuth);
+$("#providerSelect").addEventListener("change",event=>{selectedProvider=event.target.value;$("#chatProviderSelect").value=selectedProvider});
+$("#chatProviderSelect").addEventListener("change",event=>{selectedProvider=event.target.value;$("#providerSelect").value=selectedProvider});
 $("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light-mode");toast(document.body.classList.contains("light-mode")?"تم تفعيل المظهر الفاتح":"تم تفعيل المظهر الداكن")});
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();newChat();$("#prompt").focus()}if(event.key==="Escape")$("#sidebar").classList.remove("open")});
 renderRecentConversations();
-fetch(API_BASE+"/v1/capabilities").then(response=>response.json()).then(data=>{
- capabilities=data||{};const connected=!!data.chat;
- $("#engineLabel").textContent=connected?"محرك المحادثة متصل وجاهز":"الواجهة جاهزة — يلزم إعداد مزود الذكاء الاصطناعي";
- $("#sideStatus").textContent=connected?"محرك الذكاء متصل":"واجهة Oqab جاهزة";
- $("#sideStatusSub").textContent=connected?"الاتصال يعمل":"بانتظار اتصال المحرك";
+authSession=readAuthSession();updateAccountUI();
+Promise.all([
+ fetch(API_BASE+"/v1/auth/config").then(r=>r.json()).catch(()=>({configured:false})),
+ fetch(API_BASE+"/v1/capabilities").then(r=>r.json()).catch(()=>({}))
+]).then(async ([authData,data])=>{
+ authConfig=authData;capabilities=data||{};renderProviderOptions();
+ if(authSession?.access_token){const valid=await verifySession();if(!valid)toast("انتهت الجلسة، سجّل الدخول مرة أخرى")}
+ if(!authConfig.configured){$("#authMessage").textContent="تسجيل الدخول يحتاج إعداد Supabase على الخادم."}
+ const connected=!!data.chat;
+ $("#engineLabel").textContent=connected?"محركات الذكاء متصلة وجاهزة":(data.providers?.length?"مصادر AI متصلة — سجّل الدخول":"الواجهة جاهزة — أضف مفاتيح مزودي AI");
+ $("#sideStatus").textContent=connected?"محركات الذكاء متصلة":"واجهة Oqab جاهزة";
+ $("#sideStatusSub").textContent=(data.providers||[]).length+" مزود AI متاح";
 }).catch(()=>{$("#engineLabel").textContent="تعذر الوصول إلى الخادم — الواجهة تعمل في وضع المعاينة";$("#sideStatusSub").textContent="الخادم غير متاح"});
+/* capabilities are loaded together with auth configuration */
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
 </body>
