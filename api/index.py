@@ -1,6 +1,8 @@
 """Oqab AI API — provider-neutral, server-side model gateway."""
 import os
 from typing import Any
+from pathlib import Path
+from fastapi.responses import FileResponse
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -8,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Oqab AI API", version="0.2.0")
+ROOT = Path(__file__).resolve().parents[1]
 origins = [x.strip() for x in os.getenv("OQAB_ALLOWED_ORIGINS", "").split(",") if x.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -30,6 +33,26 @@ def model_endpoint() -> str:
     if not base.endswith("/v1"):
         base += "/v1"
     return base + "/chat/completions"
+
+@app.get("/", include_in_schema=False)
+async def home():
+    return FileResponse(ROOT / "index.html", media_type="text/html")
+
+@app.get("/oqab-theme.css", include_in_schema=False)
+async def theme_css():
+    return FileResponse(ROOT / "oqab-theme.css", media_type="text/css")
+
+@app.get("/oqab-mark.svg", include_in_schema=False)
+async def logo():
+    return FileResponse(ROOT / "public" / "oqab-mark.svg", media_type="image/svg+xml")
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+async def manifest():
+    return FileResponse(ROOT / "manifest.webmanifest", media_type="application/manifest+json")
+
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker():
+    return FileResponse(ROOT / "sw.js", media_type="application/javascript")
 
 @app.get("/health")
 async def health():
