@@ -1,17 +1,35 @@
-"""Oqab AI API foundation. Provider credentials stay server-side."""
+"""Oqab AI API — provider-neutral, server-side model gateway."""
 import os
+from typing import Any
+
+import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Oqab AI API", version="0.1.0")
-origins = [x.strip() for x in os.getenv("OQAB_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:8000").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+app = FastAPI(title="Oqab AI API", version="0.2.0")
+origins = [x.strip() for x in os.getenv("OQAB_ALLOWED_ORIGINS", "").split(",") if x.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     conversation_id: str | None = Field(default=None, max_length=120)
     mode: str = Field(default="chat", pattern="^(chat|agent|image|video)$")
+
+def provider_configured() -> bool:
+    return all(os.getenv(k) for k in ("OQAB_MODEL_BASE_URL", "OQAB_MODEL_API_KEY", "OQAB_MODEL_NAME"))
+
+def model_endpoint() -> str:
+    base = os.environ["OQAB_MODEL_BASE_URL"].rstrip("/")
+    if not base.endswith("/v1"):
+        base += "/v1"
+    return base + "/chat/completions"
 
 @app.get("/health")
 async def health():
@@ -19,11 +37,47 @@ async def health():
 
 @app.get("/v1/capabilities")
 async def capabilities():
-    configured = bool(os.getenv("OQAB_MODEL_BASE_URL") and os.getenv("OQAB_MODEL_API_KEY") and os.getenv("OQAB_MODEL_NAME"))
-    return {"chat": configured, "agents": False, "image_generation": False, "video_generation": False, "provider_configured": configured}
+    configured = provider_configured()
+    return {
+        "chat": configured,
+        "agents": False,
+        "image_generation": False,
+        "video_generation": False,
+        "provider_configured": configured,
+        "model": os.getenv("OQAB_MODEL_NAME") if configured else None,
+    }
 
 @app.post("/v1/chat")
 async def chat(payload: ChatRequest):
-    if not (os.getenv("OQAB_MODEL_BASE_URL") and os.getenv("OQAB_MODEL_API_KEY") and os.getenv("OQAB_MODEL_NAME")):
-        raise HTTPException(status_code=503, detail="Model provider is not configured. Set OQAB_MODEL_BASE_URL, OQAB_MODEL_API_KEY, and OQAB_MODEL_NAME on the server.")
-    raise HTTPException(status_code=501, detail="Provider adapter is not implemented yet. This endpoint is a safe integration boundary.")
+    if payload.mode != "chat":
+        raise HTTPException(status_code=501, detail=f"{payload.mode} mode is not enabled yet.")
+    if not provider_configured():
+        raise HTTPException(status_code=503, detail="AI provider is not configured on the server.")
+    body: dict[str, Any] = {
+        "model": os.environ["OQAB_MODEL_NAME"],
+        "messages": [{"role": "user", "content": payload.message}],
+        "temperature": 0.7,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=15.0)) as client:
+            response = await client.post(
+                model_endpoint(),
+                headers={"Authorization": f"Bearer {os.environ['OQAB_MODEL_API_KEY']}", "Content-Type": "application/json"},
+                json=body,
+            )
+        response.raise_for_status()
+        data = response.json()
+        answer = data["choices"][0]["message"]["content"]
+        if isinstance(answer, list):
+            answer = "\n".join(part.get("text", "") for part in answer if isinstance(part, dict))
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Empty model response")
+        return {"ok": True, "answer": answer, "model": data.get("model", body["model"])}
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="The model provider took too long to respond.")
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        detail = "The model provider rejected the request." if status < 500 else "The model provider is temporarily unavailable."
+        raise HTTPException(status_code=502, detail=detail)
+    except (httpx.HTTPError, ValueError, KeyError, IndexError):
+        raise HTTPException(status_code=502, detail="Could not read a valid response from the model provider.")
