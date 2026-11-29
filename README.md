@@ -45,6 +45,7 @@ Install Node.js 20+, Rust stable, and the platform prerequisites for Tauri 2. Th
 ```sh
 cd apps/desktop
 npm install
+npm run prepare
 npm run tauri -- build
 ```
 
