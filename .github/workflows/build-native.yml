@@ -2,6 +2,8 @@ name: Build Oqab native apps
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, feature/oqab-platform-v1]
     paths:
