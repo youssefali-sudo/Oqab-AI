@@ -39,6 +39,7 @@ class OqabApiTests(unittest.TestCase):
 
     def test_provider_registry_uses_only_complete_pairs(self):
         env = {
+            "OQAB_OPENAI_API_KEY": "secret-openai", "OQAB_OPENAI_MODEL": "gpt-4.1-mini",
             "OQAB_OPENROUTER_API_KEY": "secret-a", "OQAB_OPENROUTER_MODEL": "router/model-a",
             "OQAB_GROQ_API_KEY": "secret-b", "OQAB_GROQ_MODEL": "",
             "OQAB_GEMINI_API_KEY": "", "OQAB_GEMINI_MODEL": "gemini-model",
@@ -47,17 +48,18 @@ class OqabApiTests(unittest.TestCase):
         }
         with patch.dict(os.environ, env, clear=False):
             registry = provider_registry()
-        self.assertEqual([p["id"] for p in registry], ["openrouter"])
+        self.assertEqual([p["id"] for p in registry], ["openai", "openrouter"])
         self.assertNotIn("secret-a", str(self.client.get("/v1/capabilities").json()))
 
     def test_provider_order_is_deterministic(self):
         env = {
             "OQAB_OPENROUTER_API_KEY": "a", "OQAB_OPENROUTER_MODEL": "a-model",
             "OQAB_GROQ_API_KEY": "b", "OQAB_GROQ_MODEL": "b-model",
-            "OQAB_AI_PROVIDER_ORDER": "groq,openrouter",
+            "OQAB_AI_PROVIDER_ORDER": "groq,openai,openrouter",
+            "OQAB_OPENAI_API_KEY": "c", "OQAB_OPENAI_MODEL": "c-model",
         }
         with patch.dict(os.environ, env, clear=False):
-            self.assertEqual([p["id"] for p in ordered_providers()], ["groq", "openrouter"])
+            self.assertEqual([p["id"] for p in ordered_providers()], ["groq", "openai", "openrouter"])
 
     def test_original_logo_asset_is_served(self):
         response = self.client.get("/oqab-logo.webp")
@@ -67,3 +69,28 @@ class OqabApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_openai_provider_is_registered(self):
+        env = {
+            "OQAB_OPENAI_API_KEY": "test-openai-key",
+            "OQAB_OPENAI_MODEL": "gpt-4.1-mini",
+            "OQAB_OPENROUTER_API_KEY": "",
+            "OQAB_OPENROUTER_MODEL": "",
+            "OQAB_GROQ_API_KEY": "",
+            "OQAB_GROQ_MODEL": "",
+            "OQAB_GEMINI_API_KEY": "",
+            "OQAB_GEMINI_MODEL": "",
+            "OQAB_MISTRAL_API_KEY": "",
+            "OQAB_MISTRAL_MODEL": "",
+            "OQAB_CEREBRAS_API_KEY": "",
+            "OQAB_CEREBRAS_MODEL": "",
+            "OQAB_MODEL_BASE_URL": "",
+            "OQAB_MODEL_API_KEY": "",
+            "OQAB_MODEL_NAME": "",
+        }
+        with patch.dict(os.environ, env, clear=False):
+            registry = provider_registry()
+        openai = next(p for p in registry if p["id"] == "openai")
+        self.assertEqual(openai["base_url"], "https://api.openai.com/v1")
+        self.assertEqual(openai["model"], "gpt-4.1-mini")
+        self.assertNotIn("test-openai-key", str(self.client.get("/v1/capabilities").json()))

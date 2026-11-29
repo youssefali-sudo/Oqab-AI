@@ -22,6 +22,7 @@ app.add_middleware(
 )
 
 PROVIDER_SPECS = {
+    "openai": ("OpenAI", "https://api.openai.com/v1"),
     "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1"),
     "groq": ("Groq", "https://api.groq.com/openai/v1"),
     "gemini": ("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai"),
@@ -37,7 +38,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     conversation_id: str | None = Field(default=None, max_length=120)
     history: list[ChatMessage] = Field(default_factory=list, max_length=24)
-    provider: str = Field(default="auto", pattern="^(auto|openrouter|groq|gemini|mistral|cerebras|custom)$")
+    provider: str = Field(default="auto", pattern="^(auto|openai|openrouter|groq|gemini|mistral|cerebras|custom)$")
     mode: str = Field(default="chat", pattern="^(chat|agent|image|video)$")
 
 def supabase_configured() -> bool:
@@ -63,7 +64,7 @@ def ordered_providers(selected: str = "auto") -> list[dict[str, str]]:
     if selected != "auto":
         preferred = [p for p in registry if p["id"] == selected]
         return preferred + [p for p in registry if p["id"] != selected]
-    order = [x.strip().lower() for x in os.getenv("OQAB_AI_PROVIDER_ORDER", "openrouter,groq,gemini,mistral,cerebras,custom").split(",")]
+    order = [x.strip().lower() for x in os.getenv("OQAB_AI_PROVIDER_ORDER", "openai,openrouter,groq,gemini,mistral,cerebras,custom").split(",")]
     rank = {name: i for i, name in enumerate(order)}
     return sorted(registry, key=lambda p: rank.get(p["id"], len(rank)))
 

@@ -14,14 +14,14 @@ Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in Vercel. The browser uses Supabase 
 
 Each provider is configured server-side with an API key and model identifier:
 
-- `OQAB_OPENROUTER_API_KEY` + `OQAB_OPENROUTER_MODEL`
+- `OQAB_OPENAI_API_KEY` + `OQAB_OPENAI_MODEL` (official OpenAI API)\n- `OQAB_OPENROUTER_API_KEY` + `OQAB_OPENROUTER_MODEL`
 - `OQAB_GROQ_API_KEY` + `OQAB_GROQ_MODEL`
 - `OQAB_GEMINI_API_KEY` + `OQAB_GEMINI_MODEL`
 - `OQAB_MISTRAL_API_KEY` + `OQAB_MISTRAL_MODEL`
 - `OQAB_CEREBRAS_API_KEY` + `OQAB_CEREBRAS_MODEL`
 - Or custom OpenAI-compatible `OQAB_MODEL_BASE_URL`, `OQAB_MODEL_API_KEY`, `OQAB_MODEL_NAME`.
 
-Use `OQAB_AI_PROVIDER_ORDER=openrouter,groq,gemini,mistral,cerebras,custom` to set automatic fallback order. Provider names/models are returned by capabilities; API keys are never returned.
+Use `OQAB_AI_PROVIDER_ORDER=openai,openrouter,groq,gemini,mistral,cerebras,custom` to set automatic fallback order. Provider names/models are returned by capabilities; API keys are never returned.
 
 The frontend can choose a provider or use automatic routing. The API validates the account first, then tries the selected provider followed by the other configured providers. Provider errors do not expose upstream response bodies or credentials.
 
