@@ -3,10 +3,25 @@
   "productName": "Oqab AI",
   "version": "0.1.0",
   "identifier": "ai.oqab.desktop",
-  "build": { "frontendDist": "../../../" },
-  "app": {
-    "windows": [{ "title": "Oqab AI", "width": 1280, "height": 820, "minWidth": 900, "minHeight": 620 }],
-    "security": { "csp": null }
+  "build": {
+    "frontendDist": "../dist"
   },
-  "bundle": { "active": true, "targets": "all" }
+  "app": {
+    "windows": [
+      {
+        "title": "Oqab AI",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 620
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
 }
