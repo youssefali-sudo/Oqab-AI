@@ -38,6 +38,10 @@ def model_endpoint() -> str:
 async def home():
     return FileResponse(ROOT / "index.html", media_type="text/html")
 
+@app.get("/styles.css", include_in_schema=False)
+async def styles_css():
+    return FileResponse(ROOT / "styles.css", media_type="text/css")
+
 @app.get("/oqab-theme.css", include_in_schema=False)
 async def theme_css():
     return FileResponse(ROOT / "oqab-theme.css", media_type="text/css")
