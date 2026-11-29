@@ -1,6 +1,6 @@
 """Oqab AI API — provider-neutral, server-side model gateway."""
 import os
-from typing import Any, Literal
+from typing import Any
 from pathlib import Path
 from fastapi.responses import FileResponse
 
@@ -20,14 +20,9 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-class ChatMessage(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=12000)
-
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     conversation_id: str | None = Field(default=None, max_length=120)
-    history: list[ChatMessage] = Field(default_factory=list, max_length=24)
     mode: str = Field(default="chat", pattern="^(chat|agent|image|video)$")
 
 def provider_configured() -> bool:
@@ -91,11 +86,7 @@ async def chat(payload: ChatRequest):
         raise HTTPException(status_code=503, detail="AI provider is not configured on the server.")
     body: dict[str, Any] = {
         "model": os.environ["OQAB_MODEL_NAME"],
-        "messages": [
-            {"role": "system", "content": "You are Oqab AI, a helpful Arabic-first assistant. Be clear, accurate, and honest about limitations."},
-            *[item.model_dump() for item in payload.history],
-            {"role": "user", "content": payload.message},
-        ],
+        "messages": [{"role": "user", "content": payload.message}],
         "temperature": 0.7,
     }
     try:

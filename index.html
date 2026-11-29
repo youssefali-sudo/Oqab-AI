@@ -30,8 +30,6 @@
       <button class="nav" data-page="projects"><i>⌘</i><span>المشاريع</span><b class="nav-shortcut">04</b></button>
       <button class="nav" data-page="integrations"><i>⌁</i><span>التكاملات</span><b class="nav-shortcut">05</b></button>
     </nav>
-    <div class="nav-label recent-label">المحادثات المحفوظة</div>
-    <div class="recent-list" id="recentList" aria-label="المحادثات المحفوظة"></div>
     <div class="sidebar-spacer"></div>
     <div class="side-status">
       <span class="status-orb"></span>
@@ -152,39 +150,7 @@
 const $=s=>document.querySelector(s);
 const API_BASE=window.OQAB_API_BASE_URL||"";
 let mode="chat",page="chat",capabilities={chat:false};
-let chatHistory=[],activeConversationId=null;
-const STORAGE_KEY="oqab.conversations.v1";
-function readConversations(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages)).slice(0,40):[]}catch{return []}}
-let conversations=readConversations();
-function persistConversations(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations.slice(0,40).map(c=>({...c,messages:c.messages.slice(-80)}))))}
- catch{toast("مساحة حفظ المحادثات ممتلئة على هذا الجهاز")}
-}
-function renderRecentConversations(){
- const list=$("#recentList");list.replaceChildren();
- conversations.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{
-  const button=document.createElement("button");button.className="recent-item"+(item.id===activeConversationId?" active":"");
-  button.type="button";button.textContent=item.title||"محادثة جديدة";button.title=item.title||"محادثة جديدة";
-  button.addEventListener("click",()=>openConversation(item.id));list.appendChild(button);
- });
- if(!conversations.length){const empty=document.createElement("p");empty.className="recent-empty";empty.textContent="لا توجد محادثات بعد";list.appendChild(empty)}
-}
-function saveConversation(){
- if(!activeConversationId||!chatHistory.length)return;
- const first=chatHistory.find(m=>m.role==="user");
- const title=first?first.content.slice(0,42):"محادثة جديدة";
- const now=Date.now();const found=conversations.find(c=>c.id===activeConversationId);
- if(found){found.title=title;found.messages=chatHistory.slice(-80);found.updatedAt=now}
- else conversations.unshift({id:activeConversationId,title,messages:chatHistory.slice(-80),updatedAt:now});
- conversations.sort((a,b)=>b.updatedAt-a.updatedAt);conversations=conversations.slice(0,40);
- persistConversations();renderRecentConversations();
-}
-function openConversation(id){
- const item=conversations.find(c=>c.id===id);if(!item)return;
- activeConversationId=id;chatHistory=item.messages.slice(-80);$("#chatlog").replaceChildren();
- chatHistory.forEach(message=>addBubble(message.content,message.role==="user"?"user":"ai"));
- $("#chatTitle").textContent=item.title||"محادثة";setPage("chat");$("#homeView").classList.add("hidden");$("#placeholderView").classList.add("hidden");$("#chatView").classList.remove("hidden");renderRecentConversations();
-}
+let chatHistory=[];
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(window._oqabToast);window._oqabToast=setTimeout(()=>el.classList.remove("show"),2800)}
 function setPage(next){
  page=next;
@@ -214,23 +180,21 @@ function addBubble(text,who){
  body.append(label,content);bubble.append(mark,body);$("#chatlog").appendChild(bubble);bubble.scrollIntoView({behavior:"smooth",block:"end"});
 }
 async function requestReply(value){
- const appendAssistant=content=>{chatHistory.push({role:"assistant",content});addBubble(content,"ai");saveConversation()};
- if(!capabilities.chat){appendAssistant("واجهة Oqab جاهزة، لكن محرك المحادثة غير متصل حالياً. يلزم إعداد مزود نموذج في بيئة Vercel لتفعيل الردود الحقيقية.");return}
+ if(!capabilities.chat){addBubble("واجهة Oqab جاهزة، لكن محرك المحادثة غير متصل حالياً. يلزم إعداد مزود نموذج في بيئة Vercel لتفعيل الردود الحقيقية.", "ai");return}
  try{
-  const response=await fetch(API_BASE+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value,mode,history:chatHistory.filter(m=>m.role==="user"||m.role==="assistant").slice(0,-1).slice(-24)})});
+  const response=await fetch(API_BASE+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:value,mode})});
   const data=await response.json().catch(()=>({detail:"استجابة غير مفهومة من الخادم."}));
   if(!response.ok)throw new Error(data.detail||"تعذر تنفيذ الطلب.");
-  appendAssistant(data.answer||"لم يصل رد من النموذج.");
- }catch(error){appendAssistant("تعذر إكمال الطلب: "+error.message)}
+  addBubble(data.answer||"لم يصل رد من النموذج.","ai");
+ }catch(error){addBubble("تعذر إكمال الطلب: "+error.message,"ai")}
 }
 async function sendFrom(input,button){
  const value=input.value.trim();if(!value){toast("اكتب رسالتك أولاً");return}
  button.disabled=true;button.classList.add("loading");const original=button.innerHTML;button.innerHTML="<span>لحظة واحدة</span><b>···</b>";
  if(page!=="chat"){setPage("chat")}
  $("#homeView").classList.add("hidden");$("#chatView").classList.remove("hidden");
- if(!activeConversationId)activeConversationId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2));
  if(!chatHistory.length)$("#chatTitle").textContent=value.length>34?value.slice(0,34)+"…":value;
- chatHistory.push({role:"user",content:value});addBubble(value,"user");input.value="";saveConversation();
+ chatHistory.push({role:"user",content:value});addBubble(value,"user");input.value="";
  await requestReply(value);
  button.disabled=false;button.classList.remove("loading");button.innerHTML=original;input.focus();
 }
@@ -245,14 +209,13 @@ $("#send").addEventListener("click",()=>sendFrom($("#prompt"),$("#send")));
 $("#prompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendFrom($("#prompt"),$("#send"))}});
 $("#chatSend").addEventListener("click",()=>sendFrom($("#chatPrompt"),$("#chatSend")));
 $("#chatPrompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendFrom($("#chatPrompt"),$("#chatSend"))}});
-function newChat(){chatHistory=[];activeConversationId=null;$("#chatlog").replaceChildren();$("#chatTitle").textContent="محادثة جديدة";$("#prompt").value="";$("#chatPrompt").value="";renderRecentConversations();setPage("chat");toast("مساحة جديدة، ابدأ فكرتك")}
+function newChat(){chatHistory=[];$("#chatlog").innerHTML="";$("#chatTitle").textContent="محادثة جديدة";$("#prompt").value="";$("#chatPrompt").value="";setPage("chat");toast("مساحة جديدة، ابدأ فكرتك")}
 $("#newChat").addEventListener("click",newChat);$("#clearChat").addEventListener("click",newChat);
 $("#attach").addEventListener("click",()=>toast("رفع الملفات سيتاح بعد ربط خدمة التخزين."));
 $("#settings").addEventListener("click",()=>{setPage("settings");toast("إعدادات الحساب ستضاف في مرحلة الحسابات.")});
 $("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light-mode");toast(document.body.classList.contains("light-mode")?"تم تفعيل المظهر الفاتح":"تم تفعيل المظهر الداكن")});
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();newChat();$("#prompt").focus()}if(event.key==="Escape")$("#sidebar").classList.remove("open")});
-renderRecentConversations();
 fetch(API_BASE+"/v1/capabilities").then(response=>response.json()).then(data=>{
  capabilities=data||{};const connected=!!data.chat;
  $("#engineLabel").textContent=connected?"محرك المحادثة متصل وجاهز":"الواجهة جاهزة — يلزم إعداد مزود الذكاء الاصطناعي";

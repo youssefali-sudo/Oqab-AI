@@ -4,13 +4,13 @@ Oqab AI is an Arabic-first AI workspace with a shared web core and native client
 
 ## Current delivery status
 
-- **Web UI:** responsive RTL workspace, navigation, chat composer, preview modes, installable PWA shell, and Oqab visual theme.
+- **Web UI:** responsive RTL workspace, navigation, locally saved conversations (up to 40 on this device), contextual chat history, preview modes, installable PWA shell, and the submitted Oqab falcon logo.
 - **API:** FastAPI service with a health endpoint, capability discovery, static web-shell delivery, and a server-side OpenAI-compatible chat adapter.
 - **Android:** native Android WebView client shell.
 - **Windows + Linux:** Tauri 2 desktop shell using the shared web client.
-- **Build automation:** GitHub Actions workflow intended to produce Android debug APK and Windows/Linux desktop bundles.
+- **Build automation:** GitHub Actions runs API tests and builds an Android debug APK plus Windows/Linux desktop bundles.
 
-Not yet implemented: account registration, durable conversation storage, agent orchestration, image/video generation, audio, OAuth integrations, billing, and production-grade observability. The Android/desktop wrappers are source foundations; do not treat them as released installers until CI artifacts have built successfully.
+Not yet implemented: account registration, cross-device conversation sync, agent orchestration, image/video generation, audio, OAuth integrations, billing, and production-grade observability. Local chat history is stored only in the browser/app on the current device; it is not encrypted or synchronized yet. The Android/desktop wrappers are source foundations; do not treat them as released installers until CI artifacts have built successfully.
 
 ## Enable live AI chat
 
@@ -27,7 +27,8 @@ Never place provider keys in browser code, Android assets, desktop bundles, or G
 
 - `index.html`, `oqab-theme.css` — web workspace and visual system.
 - `api/index.py` — FastAPI routes and provider adapter.
-- `public/oqab-mark.svg` — Oqab brand mark.
+- `public/oqab-logo.webp` — submitted Oqab falcon artwork used as-is in the UI and native app icons.
+- `public/oqab-mark.svg` — legacy vector mark kept for compatibility.
 - `manifest.webmanifest`, `sw.js` — PWA foundation.
 - `apps/android` — Android client shell.
 - `apps/desktop` — Tauri 2 Windows/Linux client shell.
