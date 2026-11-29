@@ -183,8 +183,7 @@ function openConversation(id){
  const item=conversations.find(c=>c.id===id);if(!item)return;
  activeConversationId=id;chatHistory=item.messages.slice(-80);$("#chatlog").replaceChildren();
  chatHistory.forEach(message=>addBubble(message.content,message.role==="user"?"user":"ai"));
- $("#chatTitle").textContent=item.title||"محادثة";$("#homeView").classList.add("hidden");$("#placeholderView").classList.add("hidden");$("#chatView").classList.remove("hidden");
- setPage("chat");renderRecentConversations();
+ $("#chatTitle").textContent=item.title||"محادثة";setPage("chat");$("#homeView").classList.add("hidden");$("#placeholderView").classList.add("hidden");$("#chatView").classList.remove("hidden");renderRecentConversations();
 }
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(window._oqabToast);window._oqabToast=setTimeout(()=>el.classList.remove("show"),2800)}
 function setPage(next){
