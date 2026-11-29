@@ -192,9 +192,24 @@ async function authRequest(path,body){
  if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"تعذر إكمال طلب الحساب.");
  return data;
 }
+async function refreshAuthSession(){
+ if(!authSession?.refresh_token||!authConfig?.configured)return false;
+ try{
+  const data=await authRequest("token?grant_type=refresh_token",{refresh_token:authSession.refresh_token});
+  if(!data.access_token)return false;
+  storeAuthSession({...authSession,...data,user:data.user||authSession.user});
+  return true;
+ }catch{return false}
+}
 async function verifySession(){
  if(!authSession?.access_token)return false;
- try{const response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});if(response.ok){const data=await response.json();authSession.user=data.user;storeAuthSession(authSession);return true}if(response.status===401)storeAuthSession(null);return false}catch{return false}
+ try{
+  let response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});
+  if(response.status===401&&await refreshAuthSession())response=await fetch(API_BASE+"/v1/auth/me",{headers:{Authorization:"Bearer "+authSession.access_token}});
+  if(response.ok){const data=await response.json();authSession.user=data.user;storeAuthSession(authSession);return true}
+  if(response.status===401)storeAuthSession(null);
+  return false;
+ }catch{return false}
 }
 async function logout(){try{if(authSession?.access_token&&authConfig?.configured)await fetch(authConfig.supabase_url.replace(/\/$/,"")+"/auth/v1/logout",{method:"POST",headers:{"apikey":authConfig.supabase_anon_key,"Authorization":"Bearer "+authSession.access_token}})}catch{}storeAuthSession(null);newChat();toast("تم تسجيل الخروج")}
 async function submitAuth(event){
